@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from compare import Change, compare_files
+from window_size import WindowSizeDialog
 
 
 class TextCompareApp(tk.Tk):
@@ -32,6 +33,10 @@ class TextCompareApp(tk.Tk):
         file_menu.add_separator()
         file_menu.add_command(label="Выход", command=self.destroy)
         menu.add_cascade(label="Файл", menu=file_menu)
+
+        settings_menu = tk.Menu(menu, tearoff=False)
+        settings_menu.add_command(label="Размер окна…", command=self.change_window_size)
+        menu.add_cascade(label="Настройки", menu=settings_menu)
         self.configure(menu=menu)
 
     def create_widgets(self) -> None:
@@ -70,6 +75,19 @@ class TextCompareApp(tk.Tk):
         ttk.Label(content, textvariable=self.status).grid(
             row=5, column=0, columnspan=3, sticky="w", pady=(8, 0)
         )
+
+    def change_window_size(self) -> None:
+        dialog = WindowSizeDialog(self)
+        if dialog.result is None:
+            return
+
+        width, height = dialog.result
+        try:
+            if self.state() == "zoomed":
+                self.state("normal")
+            self.geometry(f"{width}x{height}")
+        except tk.TclError as error:
+            messagebox.showerror("Ошибка изменения размера", str(error), parent=self)
 
     def choose_file(self, field: tk.StringVar) -> None:
         try:
